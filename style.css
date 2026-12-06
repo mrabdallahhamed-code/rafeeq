@@ -182,3 +182,6 @@ footer b{color:#fff;display:block;margin-bottom:10px}footer a{display:block;padd
 .bnav a.on{color:var(--blue);font-weight:600}.bnav svg{width:22px;height:22px}
 body{padding-bottom:70px}.toast{bottom:86px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* محاذاة طبيعية بلا تمطيط */
+body,p,li,dd,.lead,.card p,.item p{text-align:start!important;text-justify:none!important}
