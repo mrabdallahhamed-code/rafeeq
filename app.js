@@ -391,7 +391,7 @@ document.addEventListener('click',async e=>{
  if(um&&!T('#umenu'))um.classList.remove('on');
  if(T('[data-close]')||e.target.id==='modal'){closeModal();return}
  let x;
- if(x=T('[data-act]')){if(x.dataset.act==='out'){await sb.auth.signOut();await loadMe();location.hash='home';route()}else location.href='https://apps.itqanbs.sa';return}
+ if(x=T('[data-act]')){if(x.dataset.act==='out'){await sb.auth.signOut();await loadMe();location.hash='home';route()}else location.href='https://portal.itqanbs.sa/';return}
  if(x=T('[data-fok]')){const {error}=await sb.from('rafeeq_offers').update({status:'مقبول'}).eq('id',x.dataset.fok);if(error)return toast(msgOf(error));toast('قُبل العرض — ظهرت بيانات التواصل للطرفين');route();return}
  if(x=T('[data-fno]')){const {error}=await sb.from('rafeeq_offers').update({status:'معتذر عنه'}).eq('id',x.dataset.fno);if(error)return toast(msgOf(error));toast('سُجّل الاعتذار');route();return}
  if(x=T('[data-kclose]')){const {error}=await sb.from('rafeeq_cases').update({status:'closed'}).eq('id',x.dataset.kclose);if(error)return toast(msgOf(error));toast('أُغلقت الحالة');route();return}
