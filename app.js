@@ -1,5 +1,8 @@
 'use strict';
 const SB_URL='https://fpjaupjwikaaxehcqprk.supabase.co',SB_KEY='sb_publishable_b_EiVWdAwTJDk-IGufOEBw_AzUMObDT',TS_KEY='0x4AAAAAAFRT2YVtaGHaOlpq';
+// رابط استعادة كلمة المرور: نلتقطه قبل أن تمسحه مكتبة الدخول
+const RECOVERY=/type=recovery/.test(location.hash)||/[?&]reset=1/.test(location.search);
+const OLDHASH=/#[^#]*#.*access_token=/.test(location.hash)?new URLSearchParams(location.hash.split('#').pop()):null;
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const P=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC={
@@ -135,7 +138,7 @@ function authPage(mode){
     if(error)throw error;if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error('User already registered');
     if(data.session){await loadMe();location.hash='home'}
     else app.innerHTML=`<div class="wrap"><div class="gate box"><span class="ico" style="margin:0 auto 12px">${IC.mail}</span><h2 style="margin:0 0 6px">تحقق من بريدك</h2><p style="color:var(--mut)">أرسلنا رسالة تأكيد. افتحها لتفعيل الحساب، ثم ادخل.${kind==='family'?' بعدها أضف طفلك.':' بعدها يراجع فريق إتقان بيانات جهتك ويعتمدها.'}</p><a class="btn n" href="#login">الدخول</a></div></div>`;
-   }else if(mode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail($('#ae').value.trim(),{redirectTo:location.origin+'/#reset',captchaToken:capTok});capReset();if(error)throw error;toast('أرسلنا الرابط إلى بريدك');location.hash='login'}
+   }else if(mode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail($('#ae').value.trim(),{redirectTo:location.origin+'/?reset=1',captchaToken:capTok});capReset();if(error)throw error;toast('أرسلنا الرابط إلى بريدك');location.hash='login'}
    else{const {error}=await sb.auth.updateUser({password:$('#np').value});if(error)throw error;toast('حُفظت كلمة المرور');await loadMe();location.hash='home'}
   }catch(err){E(msgOf(err))}finally{busy(b,0)}};
 }
@@ -410,7 +413,8 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-go]'))e.target.click();if(e.key==='Escape')closeModal()});
 window.addEventListener('hashchange',route);
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')location.hash='reset'});
-(async()=>{await loadMe();route()})();
+async function fixRecovery(){if(OLDHASH&&OLDHASH.get('access_token')){try{await sb.auth.setSession({access_token:OLDHASH.get('access_token'),refresh_token:OLDHASH.get('refresh_token')})}catch(e){}}}
+(async()=>{await fixRecovery();await loadMe();if(RECOVERY||OLDHASH)history.replaceState(null,'',location.pathname+(S.user?'#reset':'#forgot'));route()})();
 
 // تنظيف حقول البريد من الرموز الخفية (تأتي عند النسخ من واتساب أو الجوال) والمسافات
 (function(){var bad=/[\s­؜​-‏‪-‮⁠-⁩﻿]/g;
