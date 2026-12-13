@@ -411,3 +411,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[d
 window.addEventListener('hashchange',route);
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')location.hash='reset'});
 (async()=>{await loadMe();route()})();
+
+// تنظيف حقول البريد من الرموز الخفية (تأتي عند النسخ من واتساب أو الجوال) والمسافات
+(function(){var bad=/[\s­؜​-‏‪-‮⁠-⁩﻿]/g;
+function clean(el){if(el&&el.type==='email'&&bad.test(el.value)){var v=el.value.replace(bad,'');el.value=v;}bad.lastIndex=0;}
+document.addEventListener('input',function(e){clean(e.target)},true);
+document.addEventListener('paste',function(e){var t=e.target;if(t&&t.type==='email')setTimeout(function(){clean(t)},0)},true);
+document.addEventListener('submit',function(e){e.target.querySelectorAll&&e.target.querySelectorAll('input[type=email]').forEach(clean)},true);
+})();
